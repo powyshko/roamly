@@ -27,6 +27,7 @@ const emit = defineEmits<Emit>();
 const center = ref<[number, number]>([109.1967, 12.2388]);
 const zoom = ref(12);
 const hoveredSegment = ref<[Coordinate, Coordinate] | null>(null);
+const hoveredPointCoordinate = ref<Coordinate | null>(null);
 
 const coordinates = computed(() => points.map((point) => point.coordinate));
 
@@ -53,56 +54,15 @@ const hoveredSegmentGeoJson = computed(() => {
 });
 
 /**
- * Вычисляет минимальное расстояние от курсора до отрезка в пикселях.
- *
- * Координаты сегмента предварительно проецируются на экран.
- * Благодаря этому можно определить, насколько близко курсор находится
- * к линии маршрута, независимо от её визуальной толщины.
- */
-const getDistanceToSegment = (
-  point: { x: number; y: number },
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-) => {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-
-  // Если начало и конец совпадают, расстояние считаем непосредственно
-  // от курсора до единственной точки.
-  if (dx === 0 && dy === 0) {
-    return Math.hypot(point.x - start.x, point.y - start.y);
-  }
-
-  // Находим проекцию курсора на прямую, проходящую через сегмент.
-  // Ограничиваем коэффициент диапазоном [0, 1],
-  // чтобы ближайшая точка не выходила за границы самого сегмента.
-  const t = Math.max(
-    0,
-    Math.min(
-      1,
-      ((point.x - start.x) * dx + (point.y - start.y) * dy) /
-      (dx * dx + dy * dy),
-    ),
-  );
-
-  // Получаем координаты ближайшей точки на сегменте.
-  const nearestX = start.x + t * dx;
-  const nearestY = start.y + t * dy;
-
-  // Возвращаем расстояние от курсора до ближайшей точки в пикселях.
-  return Math.hypot(point.x - nearestX, point.y - nearestY);
-};
-
-/**
- * Определяет сегмент маршрута, на который наведён курсор.
+ * Определяет сегмент маршрута, на который наведён курсор,
+ * и вычисляет ближайшую точку на этом сегменте.
  *
  * 1. Проверяем попадание курсора в невидимую область захвата линии.
  * 2. Перебираем все сегменты маршрута.
- * 3. Находим сегмент с минимальным расстоянием до курсора.
- * 4. Если расстояние не превышает 10 px, считаем сегмент наведённым.
- *
- * В результате hoveredSegment содержит координаты начала и конца
- * найденного сегмента либо null, если курсор находится вне линии.
+ * 3. Находим ближайший к курсору сегмент.
+ * 4. Вычисляем точку проекции курсора на найденный сегмент.
+ * 5. Если расстояние не превышает 10 px, сохраняем сегмент
+ *    и координаты предварительной точки.
  */
 const onMapMove = (data: MglEvent<'mousemove'>) => {
   const event = data.event;
@@ -116,39 +76,98 @@ const onMapMove = (data: MglEvent<'mousemove'>) => {
     }).length > 0;
 
   // Если курсор вне линии или маршрут содержит меньше двух точек,
-  // сбрасываем текущий наведённый сегмент.
+  // сбрасываем состояние наведения.
   if (!hasLine || points.length < 2) {
     hoveredSegment.value = null;
+    hoveredPointCoordinate.value = null;
     return;
   }
 
   let nearestSegment: [Coordinate, Coordinate] | null = null;
+  let nearestPoint: Coordinate | null = null;
   let minDistance = Infinity;
 
   // Перебираем последовательные пары точек маршрута.
-  // Каждая пара образует отдельный сегмент линии.
   for (let i = 0; i < points.length - 1; i++) {
     // Преобразуем географические координаты в экранные пиксели.
     const start = map.project(points[i].coordinate);
     const end = map.project(points[i + 1].coordinate);
 
-    // Вычисляем расстояние от курсора до текущего сегмента.
-    const distance = getDistanceToSegment(event.point, start, end);
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
 
-    // Сохраняем сегмент, который находится ближе всего к курсору.
+    // Находим проекцию курсора на сегмент.
+    // Коэффициент t ограничиваем диапазоном [0, 1],
+    // чтобы ближайшая точка оставалась внутри сегмента.
+    const t =
+      dx === 0 && dy === 0
+        ? 0
+        : Math.max(
+          0,
+          Math.min(
+            1,
+            ((event.point.x - start.x) * dx +
+              (event.point.y - start.y) * dy) /
+            (dx * dx + dy * dy),
+          ),
+        );
+
+    // Экранные координаты ближайшей точки на сегменте.
+    const nearestX = start.x + t * dx;
+    const nearestY = start.y + t * dy;
+
+    // Расстояние от курсора до ближайшей точки в пикселях.
+    const distance = Math.hypot(
+      event.point.x - nearestX,
+      event.point.y - nearestY,
+    );
+
+    // Если нашли более близкий сегмент, сохраняем его
+    // и преобразуем ближайшую точку обратно в географические координаты.
     if (distance < minDistance) {
       minDistance = distance;
+
       nearestSegment = [
         points[i].coordinate,
         points[i + 1].coordinate,
       ];
+
+      const unprojectedPoint = map.unproject([nearestX, nearestY]);
+
+      nearestPoint = [
+        unprojectedPoint.lng,
+        unprojectedPoint.lat,
+      ];
     }
   }
 
+  // Проверяем, не находится ли предварительная точка слишком близко
+  // к одной из существующих вершин маршрута.
+  const isNearExistingPoint = nearestPoint
+    ? points.some((point) => {
+      const existingPoint = map.project(point.coordinate);
+      const previewPoint = map.project(nearestPoint);
+
+      return (
+        Math.hypot(
+          previewPoint.x - existingPoint.x,
+          previewPoint.y - existingPoint.y,
+        ) < 15
+      );
+    })
+    : false;
+
   // Порог чувствительности наведения — 10 пикселей.
-  // Если ближайший сегмент дальше этого расстояния,
-  // считаем, что курсор не наведён на линию.
-  hoveredSegment.value = minDistance <= 10 ? nearestSegment : null;
+  if (minDistance <= 10 &&
+    nearestSegment &&
+    nearestPoint &&
+    !isNearExistingPoint) {
+    hoveredSegment.value = nearestSegment;
+    hoveredPointCoordinate.value = nearestPoint;
+  } else {
+    hoveredSegment.value = null;
+    hoveredPointCoordinate.value = null;
+  }
 };
 
 const onMapClick = (data: MglEvent<'click'>) => {
@@ -227,6 +246,15 @@ const onDragEndPoint = (uuid: string) => {
         @point-drag-end="onDragEndPoint"
       />
 
+      <MglMarker
+        v-if="hoveredPointCoordinate"
+        :coordinates="hoveredPointCoordinate"
+      >
+        <template #marker>
+          <div class="route-marker-preview" />
+        </template>
+      </MglMarker>
+
       <MglPopup
         v-if="selectedPoint"
         :coordinates="selectedPoint.coordinate"
@@ -293,6 +321,17 @@ const onDragEndPoint = (uuid: string) => {
   top: 10px;
   left: 10px;
   z-index: 2;
+}
+
+.route-marker-preview {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-terracotta-50);
+  border-radius: 50%;
+  background: var(--color-terracotta-500);
+  opacity: 0.7;
+  pointer-events: none;
+  box-shadow: 0 0 0 4px var(--color-terracotta-500-alpha-25);
 }
 
 :deep(.maplibregl-popup-content) {

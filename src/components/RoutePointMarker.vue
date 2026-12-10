@@ -59,8 +59,8 @@ const onDragEnd = () => {
   align-items: center;
   justify-content: center;
 
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: none;
   border-radius: 50%;

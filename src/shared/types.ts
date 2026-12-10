@@ -21,6 +21,7 @@ export interface Route {
   title: string;
   description: string;
   points: RoutePoint[];
+  stops: RouteStop[];
   geometrySource: RouteGeometrySource;
   geometryStatus: RouteGeometryStatus;
   createdAt: string;
@@ -35,4 +36,23 @@ export enum RouteGeometrySource {
 export enum RouteGeometryStatus {
   Draft = 'draft',
   Approved = 'approved',
+}
+
+
+export interface RouteStop {
+  uuid: string;
+  title: string;
+  description: string;
+
+  coordinate: Coordinate;
+
+  order: number;
+
+  routePosition: {
+    segmentIndex: number;
+    segmentProgress: number;
+  } | null;
+
+  createdAt: string;
+  updatedAt: string;
 }

@@ -18,6 +18,7 @@ const route = ref<Route>({
   title: '',
   description: '',
   points: [],
+  stops: [],
   geometrySource: RouteGeometrySource.Manual,
   geometryStatus: RouteGeometryStatus.Draft,
   createdAt: new Date().toISOString(),
@@ -289,8 +290,11 @@ const loadRoute = async () => {
       return;
     }
 
-    route.value = savedRoute;
-    savedRouteSnapshot.value = cloneDeep(savedRoute);
+    route.value = {
+      ...savedRoute,
+      stops: savedRoute.stops ?? [],
+    };
+    savedRouteSnapshot.value = cloneDeep(route.value);
   } catch (err) {
     console.error("Failed to load route:", err);
 

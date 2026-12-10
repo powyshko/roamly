@@ -183,7 +183,7 @@ const onMapClick = (data: MglEvent<'click'>) => {
 
   if (clickedLine) {
     emit('markerClick', '');
-    emit('lineClick', coordinate);
+    emit('lineClick', hoveredPointCoordinate.value ?? coordinate);
     return;
   }
 

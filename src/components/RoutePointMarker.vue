@@ -55,14 +55,31 @@ const onDragEnd = () => {
 
 <style scoped>
 .route-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+
+  cursor: grab;
+}
+
+.route-marker::before {
+  content: '';
+  display: block;
+
   width: 11px;
   height: 11px;
-  padding: 0;
   border: 1.5px solid var(--color-sage-50);
   border-radius: 50%;
   background: var(--color-sage-600);
   box-shadow: 0 1px 3px var(--color-sage-900-alpha-25);
-  cursor: grab;
+
   transition:
     background 160ms ease,
     border-color 160ms ease,
@@ -70,19 +87,21 @@ const onDragEnd = () => {
     transform 160ms ease;
 }
 
-.route-marker:hover {
-  transform: scale(1.2);
-  box-shadow: 0 1px 4px var(--color-sage-900-alpha-35);
-}
-
-.route-marker--selected {
+.route-marker:hover::before {
   background: var(--color-terracotta-500);
   border-color: var(--color-terracotta-50);
   box-shadow: 0 0 0 3px var(--color-terracotta-500-alpha-25);
   transform: scale(1.1);
 }
 
-.route-marker--selected:hover {
+.route-marker--selected::before {
+  background: var(--color-terracotta-500);
+  border-color: var(--color-terracotta-50);
+  box-shadow: 0 0 0 3px var(--color-terracotta-500-alpha-25);
+  transform: scale(1.1);
+}
+
+.route-marker--selected:hover::before {
   transform: scale(1.2);
 }
 
@@ -91,7 +110,7 @@ const onDragEnd = () => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-marker {
+  .route-marker::before {
     transition: none;
   }
 }

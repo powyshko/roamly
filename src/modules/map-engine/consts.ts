@@ -30,4 +30,25 @@ export const paint = {
   'line-opacity': 0.9,
 };
 
+export const paintHitLayer = {
+  'line-color': '#000000',
+  'line-width': 20,
+  'line-opacity': 0,
+};
+
 export const LAYER_ID = 'draft-route-line';
+
+export const ROUTE_HIT_LAYER_ID = 'draft-route-hit-area';
+
+export const HOVERED_SEGMENT_LAYER_ID = 'hovered-route-segment-layer';
+
+export const hoveredSegmentLayout = {
+  'line-cap': 'round',
+  'line-join': 'round',
+} as const;;
+
+export const hoveredSegmentPaint = {
+  'line-color': '#c77b5b',
+  'line-width': 10,
+  'line-opacity': 0.4,
+};

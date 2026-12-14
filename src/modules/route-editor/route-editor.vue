@@ -388,6 +388,7 @@ onBeforeUnmount(() => {
   <div class="route-editor">
     <MapView
       :points="route.points"
+      :stops="route.stops"
       :selected-point="selectedPoint"
       :undo-disabled="!canUndo"
       :redo-disabled="!canRedo"

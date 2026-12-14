@@ -1,4 +1,4 @@
-import type { Coordinate, RoutePoint } from '@/shared/types';
+import type { Coordinate, RoutePoint, RouteStop } from '@/shared/types';
 
 export type Emit = {
   undo: [];
@@ -19,6 +19,7 @@ export type Props = {
   undoDisabled?: boolean;
   redoDisabled?: boolean;
   points: RoutePoint[];
+  stops: RouteStop[];
   selectedPoint?: RoutePoint;
   isAddingStop?: boolean;
 };

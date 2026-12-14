@@ -12,12 +12,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Emit, Props } from '@/modules/map-engine/types';
 import type { Coordinate } from '@/shared/types';
 import RoutePointMarker from '@/components/RoutePointMarker.vue';
+import RouteStopMarker from '@/components/RouteStopMarker.vue';
 import { NButton } from 'naive-ui';
 import { TrashOutline } from '@vicons/ionicons5';
 import MapActions from './parts/map-actions.vue';
 
 const {
   points,
+  stops,
   selectedPoint = undefined,
   undoDisabled = false,
   redoDisabled = false,
@@ -257,6 +259,12 @@ const onDragEndPoint = (uuid: string) => {
         @point-move="onMovePoint"
         @point-drag-start="onDragStartPoint"
         @point-drag-end="onDragEndPoint"
+      />
+
+      <RouteStopMarker
+        v-for="stop in stops"
+        :key="stop.uuid"
+        :stop="stop"
       />
 
       <MglMarker

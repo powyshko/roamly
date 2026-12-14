@@ -23,5 +23,5 @@ export type Props = {
   stops: RouteStop[];
   selectedPoint?: RoutePoint;
   isAddingStop?: boolean;
-  selectedStop?: RouteStop;
+  selectedStop?: RouteStop | null;
 };

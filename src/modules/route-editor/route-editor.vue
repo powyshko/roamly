@@ -9,6 +9,8 @@ import { routeStorage } from '@/modules/storage';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { useMessage, useDialog } from 'naive-ui';
 import RoutePropertiesPanel from './parts/route-properties-panel.vue';
+import RoutePropertiesContent from './parts/route-properties-content.vue';
+import RouteStopPropertiesPanel from './parts/route-stop-properties-panel.vue';
 import { length, lineString } from '@turf/turf';
 import cloneDeep from "lodash/cloneDeep";
 import isEqual from "lodash/isEqual";
@@ -31,7 +33,7 @@ const savedRouteSnapshot = ref<Route>(
 );
 
 const selectedPointId = ref<string | null>(null);
-const selectedStopId = ref<string | null>(null);
+const selectedStop = ref<RouteStop | null>(null);
 
 const draggingPoint = ref<{
   uuid: string;
@@ -60,10 +62,6 @@ const selectedPoint = computed(() =>
   route.value.points.find((point) => point.uuid === selectedPointId.value),
 );
 
-const selectedStop = computed(() =>
-  route.value.stops.find((stop) => stop.uuid === selectedStopId.value),
-);
-
 const routeDistance = computed(() => {
   if (route.value.points.length < 2) {
     return '—';
@@ -82,8 +80,10 @@ const routeDistance = computed(() => {
   return `${distance.toFixed(1)} км`;
 });
 
-const setSelectedStopId = (uuid: string) => {
-  selectedStopId.value = uuid || null;
+const setSelectedStop = (uuid: string) => {
+  selectedStop.value =
+    route.value.stops.find((stop) => stop.uuid === uuid) ?? null;
+
   selectedPointId.value = null;
 };
 
@@ -111,10 +111,12 @@ const addStop = (coordinate: Coordinate) => {
 
   route.value.stops.push(stop);
 
-  selectedStopId.value = null;
+  selectedStop.value = null;
 };
 
 const addPoint = (coordinate: Coordinate) => {
+  selectedStop.value = null;
+  
   const point: RoutePoint = {
     uuid: crypto.randomUUID(),
     coordinate,
@@ -162,8 +164,8 @@ const insertPoint = (coordinate: Coordinate) => {
 
 const setSelectedPointId = (uuid: string) => {
   selectedPointId.value = uuid;
+  selectedStop.value = null;
 };
-
 const deletePoint = (uuid: string) => {
   const index = route.value.points.findIndex((point) => point.uuid === uuid);
 
@@ -418,19 +420,27 @@ onBeforeUnmount(() => {
       @point-drag-end="onPointDragEnd"
       @save-route="saveRoute"
       @back="goToRouteLibrary"
-      @stop-click="setSelectedStopId"
+      @stop-click="setSelectedStop"
     />
 
-    <RoutePropertiesPanel
-      v-model:title="route.title"
-      v-model:description="route.description"
-      :points-count="route.points.length"
-      :route-distance="routeDistance"
-      :geometry-source="route.geometrySource"
-      :geometry-status="route.geometryStatus"
-      :is-adding-stop="isAddingStop"
-      @toggle-add-stop-mode="toggleAddStopMode"
-    />
+    <RoutePropertiesPanel :title="selectedStop ? 'Настройки остановки' : 'Настройки маршрута'">
+      <RouteStopPropertiesPanel
+        v-if="selectedStop"
+        v-model="selectedStop"
+      />
+
+      <RoutePropertiesContent
+        v-else
+        v-model:title="route.title"
+        v-model:description="route.description"
+        :points-count="route.points.length"
+        :route-distance="routeDistance"
+        :geometry-source="route.geometrySource"
+        :geometry-status="route.geometryStatus"
+        :is-adding-stop="isAddingStop"
+        @toggle-add-stop-mode="toggleAddStopMode"
+      />
+    </RoutePropertiesPanel>
   </div>
 </template>
 

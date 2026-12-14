@@ -6,8 +6,24 @@ import {
   type MglEvent,
   MglGeoJsonSource,
   MglLineLayer,
+  MglCircleLayer,
 } from '@indoorequal/vue-maplibre-gl';
-import { mapStyle, layout, paint, paintHitLayer, LAYER_ID, ROUTE_HIT_LAYER_ID, HOVERED_SEGMENT_LAYER_ID, hoveredSegmentPaint, hoveredSegmentLayout } from '@/modules/map-engine/consts';
+import {
+  mapStyle,
+  ROUTE_SOURCE_ID,
+  HOVERED_SEGMENT_SOURCE_ID,
+  HOVERED_POINT_SOURCE_ID,
+  ROUTE_LAYER_ID,
+  ROUTE_HIT_LAYER_ID,
+  HOVERED_SEGMENT_LAYER_ID,
+  HOVERED_POINT_LAYER_ID,
+  routeLayout,
+  routePaint,
+  routeHitPaint,
+  hoveredSegmentLayout,
+  hoveredSegmentPaint,
+  hoveredPointPaint,
+} from '@/modules/map-engine/consts';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Emit, Props } from '@/modules/map-engine/types';
 import type { Coordinate } from '@/shared/types';
@@ -16,6 +32,7 @@ import RouteStopMarker from '@/components/RouteStopMarker.vue';
 import { NButton } from 'naive-ui';
 import { TrashOutline } from '@vicons/ionicons5';
 import MapActions from './parts/map-actions.vue';
+import { point } from '@turf/helpers';
 
 const {
   points,
@@ -24,7 +41,7 @@ const {
   undoDisabled = false,
   redoDisabled = false,
   isAddingStop = false,
-  selectedStop = undefined,
+  selectedStop = null,
 } = defineProps<Props>();
 const emit = defineEmits<Emit>();
 
@@ -55,6 +72,14 @@ const hoveredSegmentGeoJson = computed(() => {
       coordinates: hoveredSegment.value,
     },
   };
+});
+
+const hoveredPointGeoJson = computed(() => {
+  if (!hoveredPointCoordinate.value) {
+    return null;
+  }
+
+  return point(hoveredPointCoordinate.value);
 });
 
 /**
@@ -270,15 +295,6 @@ const onDragEndPoint = (uuid: string) => {
         @stop-click="emit('stopClick', $event)"
       />
 
-      <MglMarker
-        v-if="hoveredPointCoordinate"
-        :coordinates="hoveredPointCoordinate"
-      >
-        <template #marker>
-          <div class="route-marker-preview" />
-        </template>
-      </MglMarker>
-
       <MglPopup
         v-if="selectedPoint"
         :coordinates="selectedPoint.coordinate"
@@ -320,31 +336,42 @@ const onDragEndPoint = (uuid: string) => {
 
       <MglGeoJsonSource
         v-if="points.length >= 2"
-        source-id="draft-route"
+        :source-id="ROUTE_SOURCE_ID"
         :data="routeGeoJson"
       >
         <MglLineLayer
-          :layer-id="LAYER_ID"
-          :layout="layout"
-          :paint="paint"
+          :layer-id="ROUTE_LAYER_ID"
+          :layout="routeLayout"
+          :paint="routePaint"
         />
 
         <MglLineLayer
           :layer-id="ROUTE_HIT_LAYER_ID"
-          :layout="layout"
-          :paint="paintHitLayer"
+          :layout="routeLayout"
+          :paint="routeHitPaint"
         />
       </MglGeoJsonSource>
 
       <MglGeoJsonSource
         v-if="hoveredSegmentGeoJson"
-        source-id="hovered-route-segment"
+        :source-id="HOVERED_SEGMENT_SOURCE_ID"
         :data="hoveredSegmentGeoJson"
       >
         <MglLineLayer
           :layer-id="HOVERED_SEGMENT_LAYER_ID"
           :layout="hoveredSegmentLayout"
           :paint="hoveredSegmentPaint"
+        />
+      </MglGeoJsonSource>
+
+      <MglGeoJsonSource
+        v-if="hoveredPointGeoJson"
+        :source-id="HOVERED_POINT_SOURCE_ID"
+        :data="hoveredPointGeoJson"
+      >
+        <MglCircleLayer
+          :layer-id="HOVERED_POINT_LAYER_ID"
+          :paint="hoveredPointPaint"
         />
       </MglGeoJsonSource>
     </MglMap>

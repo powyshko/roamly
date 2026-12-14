@@ -43,16 +43,12 @@ export interface RouteStop {
   uuid: string;
   title: string;
   description: string;
-
   coordinate: Coordinate;
-
   order: number;
-
   routePosition: {
     segmentIndex: number;
     segmentProgress: number;
   } | null;
-
   createdAt: string;
   updatedAt: string;
 }

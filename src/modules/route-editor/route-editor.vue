@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { MapView } from '@/modules/map-engine';
 import type { Coordinate, Route, RoutePoint } from '@/shared/types';
-import { HistoryActionType, RouteGeometrySource, RouteGeometryStatus } from '@/shared/types';
+import { HistoryActionType, RouteGeometrySource, RouteGeometryStatus, type RouteStop } from '@/shared/types';
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 import { findNearestSegment } from './utils';
 import { useRouteHistory } from './composables/useRouteHistory';
@@ -12,6 +12,7 @@ import RoutePropertiesPanel from './parts/route-properties-panel.vue';
 import { length, lineString } from '@turf/turf';
 import cloneDeep from "lodash/cloneDeep";
 import isEqual from "lodash/isEqual";
+import { getRouteStopPosition } from './utils/get-route-stop-position';
 
 const route = ref<Route>({
   uuid: crypto.randomUUID(),
@@ -73,6 +74,26 @@ const routeDistance = computed(() => {
 
   return `${distance.toFixed(1)} км`;
 });
+
+const addStop = (coordinate: Coordinate) => {
+  const now = new Date().toISOString();
+
+  const stop: RouteStop = {
+    uuid: crypto.randomUUID(),
+    title: '',
+    description: '',
+    coordinate,
+    order: route.value.stops.length + 1,
+    routePosition: getRouteStopPosition(
+      coordinate,
+      route.value.points,
+    ),
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  route.value.stops.push(stop);
+};
 
 const addPoint = (coordinate: Coordinate) => {
   const point: RoutePoint = {

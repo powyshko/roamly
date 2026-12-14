@@ -13,6 +13,7 @@ export type Emit = {
   pointDragStart: [uuid: string];
   pointDragEnd: [uuid: string];
   addStop: [value: Coordinate];
+  stopClick: [uuid: string];
 };
 
 export type Props = {
@@ -22,4 +23,5 @@ export type Props = {
   stops: RouteStop[];
   selectedPoint?: RoutePoint;
   isAddingStop?: boolean;
+  selectedStop?: RouteStop;
 };

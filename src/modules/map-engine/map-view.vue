@@ -24,6 +24,7 @@ const {
   undoDisabled = false,
   redoDisabled = false,
   isAddingStop = false,
+  selectedStop = undefined,
 } = defineProps<Props>();
 const emit = defineEmits<Emit>();
 
@@ -265,6 +266,8 @@ const onDragEndPoint = (uuid: string) => {
         v-for="stop in stops"
         :key="stop.uuid"
         :stop="stop"
+        :selected="stop.uuid === selectedStop?.uuid"
+        @stop-click="emit('stopClick', $event)"
       />
 
       <MglMarker

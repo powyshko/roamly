@@ -31,6 +31,7 @@ const savedRouteSnapshot = ref<Route>(
 );
 
 const selectedPointId = ref<string | null>(null);
+const selectedStopId = ref<string | null>(null);
 
 const draggingPoint = ref<{
   uuid: string;
@@ -59,6 +60,10 @@ const selectedPoint = computed(() =>
   route.value.points.find((point) => point.uuid === selectedPointId.value),
 );
 
+const selectedStop = computed(() =>
+  route.value.stops.find((stop) => stop.uuid === selectedStopId.value),
+);
+
 const routeDistance = computed(() => {
   if (route.value.points.length < 2) {
     return '—';
@@ -76,6 +81,11 @@ const routeDistance = computed(() => {
 
   return `${distance.toFixed(1)} км`;
 });
+
+const setSelectedStopId = (uuid: string) => {
+  selectedStopId.value = uuid;
+  selectedPointId.value = null;
+};
 
 const toggleAddStopMode = () => {
   isAddingStop.value = !isAddingStop.value;
@@ -100,6 +110,8 @@ const addStop = (coordinate: Coordinate) => {
   };
 
   route.value.stops.push(stop);
+
+  selectedStopId.value = null;
 };
 
 const addPoint = (coordinate: Coordinate) => {
@@ -393,6 +405,7 @@ onBeforeUnmount(() => {
       :undo-disabled="!canUndo"
       :redo-disabled="!canRedo"
       :is-adding-stop="isAddingStop"
+      :selected-stop="selectedStop"
       @add-stop="addStop"
       @map-click="addPoint"
       @point-move="movePoint"
@@ -405,6 +418,7 @@ onBeforeUnmount(() => {
       @point-drag-end="onPointDragEnd"
       @save-route="saveRoute"
       @back="goToRouteLibrary"
+      @stop-click="setSelectedStopId"
     />
 
     <RoutePropertiesPanel

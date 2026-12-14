@@ -37,6 +37,8 @@ const draggingPoint = ref<{
   oldCoordinate: Coordinate;
 } | null>(null);
 
+const isAddingStop = ref(false);
+
 const { canUndo, pushAction, undo, canRedo, redo } = useRouteHistory();
 
 const currentRoute = useRoute();
@@ -74,6 +76,11 @@ const routeDistance = computed(() => {
 
   return `${distance.toFixed(1)} км`;
 });
+
+const toggleAddStopMode = () => {
+  isAddingStop.value = !isAddingStop.value;
+  selectedPointId.value = null;
+};
 
 const addStop = (coordinate: Coordinate) => {
   const now = new Date().toISOString();
@@ -384,6 +391,8 @@ onBeforeUnmount(() => {
       :selected-point="selectedPoint"
       :undo-disabled="!canUndo"
       :redo-disabled="!canRedo"
+      :is-adding-stop="isAddingStop"
+      @add-stop="addStop"
       @map-click="addPoint"
       @point-move="movePoint"
       @line-click="insertPoint"
@@ -404,6 +413,8 @@ onBeforeUnmount(() => {
       :route-distance="routeDistance"
       :geometry-source="route.geometrySource"
       :geometry-status="route.geometryStatus"
+      :is-adding-stop="isAddingStop"
+      @toggle-add-stop-mode="toggleAddStopMode"
     />
   </div>
 </template>

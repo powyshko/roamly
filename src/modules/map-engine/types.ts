@@ -12,6 +12,7 @@ export type Emit = {
   deletePoint: [uuid: string];
   pointDragStart: [uuid: string];
   pointDragEnd: [uuid: string];
+  addStop: [value: Coordinate];
 };
 
 export type Props = {
@@ -19,4 +20,5 @@ export type Props = {
   redoDisabled?: boolean;
   points: RoutePoint[];
   selectedPoint?: RoutePoint;
+  isAddingStop?: boolean;
 };

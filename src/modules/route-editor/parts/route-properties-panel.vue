@@ -19,9 +19,16 @@ type Props = {
   routeDistance: string;
   geometrySource: RouteGeometrySource;
   geometryStatus: RouteGeometryStatus;
+  isAddingStop: boolean;
 };
 
-const { pointsCount, routeDistance, geometrySource, geometryStatus } = defineProps<Props>();
+type Emit = {
+  toggleAddStopMode: [];
+}
+
+const { pointsCount, routeDistance, geometrySource, geometryStatus, isAddingStop } = defineProps<Props>();
+
+const emit = defineEmits<Emit>();
 
 const title = defineModel<string>('title', {
   required: true,
@@ -53,7 +60,10 @@ const geometryStatusType = computed(() =>
     aria-label="Настройки маршрута"
   >
     <header class="properties-panel-header">
-      <NText v-if="isOpen" class="properties-panel-title"> Настройки маршрута </NText>
+      <NText
+        v-if="isOpen"
+        class="properties-panel-title"
+      > Настройки маршрута </NText>
 
       <NButton
         quaternary
@@ -71,7 +81,10 @@ const geometryStatusType = computed(() =>
       </NButton>
     </header>
 
-    <div v-if="isOpen" class="properties-panel-content">
+    <div
+      v-if="isOpen"
+      class="properties-panel-content"
+    >
       <!-- Основные параметры -->
       <NForm label-placement="top">
         <NFormItem label="Название маршрута">
@@ -96,7 +109,11 @@ const geometryStatusType = computed(() =>
       <NDivider />
 
       <!-- Информация о маршруте -->
-      <NText strong tag="div" class="properties-panel-section-title"> Информация о маршруте </NText>
+      <NText
+        strong
+        tag="div"
+        class="properties-panel-section-title"
+      > Информация о маршруте </NText>
 
       <NDescriptions
         class="properties-panel-info-route"
@@ -117,9 +134,18 @@ const geometryStatusType = computed(() =>
       <NDivider />
 
       <!-- Характеристики геометрии -->
-      <NText strong tag="div" class="properties-panel-section-title"> Геометрия маршрута </NText>
+      <NText
+        strong
+        tag="div"
+        class="properties-panel-section-title"
+      > Геометрия маршрута </NText>
 
-      <NDescriptions :column="1" label-placement="left" bordered size="small">
+      <NDescriptions
+        :column="1"
+        label-placement="left"
+        bordered
+        size="small"
+      >
         <NDescriptionsItem label="Источник">
           {{ geometrySourceLabel }}
         </NDescriptionsItem>
@@ -130,6 +156,36 @@ const geometryStatusType = computed(() =>
           </NTag>
         </NDescriptionsItem>
       </NDescriptions>
+
+      <NDivider />
+
+      <!-- Остановки маршрута -->
+      <NText
+        strong
+        tag="div"
+        class="properties-panel-section-title"
+      >
+        Остановки маршрута
+      </NText>
+
+      <NButton
+        block
+        :type="isAddingStop ? 'primary' : 'default'"
+        :secondary="!isAddingStop"
+        @click="emit('toggleAddStopMode')"
+      >
+        {{ isAddingStop ? 'Отменить добавление' : 'Добавить остановку' }}
+      </NButton>
+
+      <NText
+        depth="3"
+        class="properties-panel-hint"
+      >
+        {{ isAddingStop
+          ? 'Нажмите на карте, чтобы разместить остановку'
+          : 'Добавьте интересные места вдоль маршрута'
+        }}
+      </NText>
     </div>
   </aside>
 </template>
@@ -201,6 +257,12 @@ const geometryStatusType = computed(() =>
   min-height: 48px;
   padding: 8px;
   border-bottom: 0;
+}
+
+.properties-panel-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
 }
 
 @media (max-width: 600px) {

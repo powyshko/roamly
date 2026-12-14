@@ -21,6 +21,7 @@ const {
   selectedPoint = undefined,
   undoDisabled = false,
   redoDisabled = false,
+  isAddingStop = false,
 } = defineProps<Props>();
 const emit = defineEmits<Emit>();
 
@@ -65,6 +66,12 @@ const hoveredSegmentGeoJson = computed(() => {
  *    и координаты предварительной точки.
  */
 const onMapMove = (data: MglEvent<'mousemove'>) => {
+  if (isAddingStop) {
+    hoveredSegment.value = null;
+    hoveredPointCoordinate.value = null;
+    return;
+  }
+
   const event = data.event;
   const map = event.target;
 
@@ -174,6 +181,12 @@ const onMapClick = (data: MglEvent<'click'>) => {
   const event = data.event;
   const map = event.target;
   const coordinate: Coordinate = [event.lngLat.lng, event.lngLat.lat];
+
+  if (isAddingStop) {
+    emit('addStop', coordinate);
+    emit('markerClick', '');
+    return;
+  }
 
   const clickedLine =
     !!map.getLayer(ROUTE_HIT_LAYER_ID) &&

@@ -299,6 +299,25 @@ const onDragEndPoint = (uuid: string) => {
         </NButton>
       </MglPopup>
 
+      <MglPopup
+        v-if="selectedStop"
+        :coordinates="selectedStop.coordinate"
+        :close-button="false"
+        :close-on-click="false"
+        anchor="bottom"
+        @close="emit('stopClick', '')"
+      >
+        <div class="route-stop-popup">
+          <div class="route-stop-popup__title">
+            {{ selectedStop.title || 'Новая остановка' }}
+          </div>
+
+          <div class="route-stop-popup__description">
+            {{ selectedStop.description || 'Описание пока не добавлено' }}
+          </div>
+        </div>
+      </MglPopup>
+
       <MglGeoJsonSource
         v-if="points.length >= 2"
         source-id="draft-route"
@@ -367,5 +386,24 @@ const onDragEndPoint = (uuid: string) => {
 
 :deep(.maplibregl-popup-tip) {
   border-top-color: var(--color-sand-50);
+}
+
+.route-stop-popup {
+  min-width: 160px;
+  max-width: 240px;
+  padding: 4px;
+}
+
+.route-stop-popup__title {
+  margin-bottom: 4px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.route-stop-popup__description {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
 }
 </style>

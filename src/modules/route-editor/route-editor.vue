@@ -83,7 +83,7 @@ const routeDistance = computed(() => {
 });
 
 const setSelectedStopId = (uuid: string) => {
-  selectedStopId.value = uuid;
+  selectedStopId.value = uuid || null;
   selectedPointId.value = null;
 };
 
